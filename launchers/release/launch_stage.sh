@@ -19,4 +19,4 @@ while IFS= read -r c; do
   n="rel_${ST:0:4}${TAG:-}_$i"; echo "$i $c" > $O/$i.cmd
   [[ ${SUBMIT:-0} == 1 ]] || { echo "[dry] $n g=$g m=$m: ${c:0:150}"; continue; }
   echo -n "$n "; sub $n "$ENV ( ${c%%# GPU*} ) > $O/$i.log 2>&1; echo EXIT \$? >> $O/$i.log" $g $m
-done < <(bash $REPO/reproduce.sh $ST --list | grep -v "^wait$")
+done < <(PY=python bash $REPO/reproduce.sh $ST --list | grep -v "^wait$")
