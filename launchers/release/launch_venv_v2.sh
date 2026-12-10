@@ -7,7 +7,7 @@ cat > $O/build.sh <<EOS
 set -x
 nvidia-smi --query-gpu=name,driver_version --format=csv
 rm -rf $B/venv_v2 $B/venv_audit
-/home/toolkit/.conda/envs/pipeline-rl/bin/python3 -m venv $B/venv_v2 && $B/venv_v2/bin/pip install -q -U pip && $B/venv_v2/bin/pip install -q -r $REPO/requirements.txt
+/home/toolkit/.conda/envs/pipeline-rl/bin/python3 -m venv $B/venv_v2 && $B/venv_v2/bin/pip install -q -U pip && $B/venv_v2/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cu126 -r $REPO/requirements.txt
 $B/venv_v2/bin/pip freeze > $O/freeze.txt; $B/venv_v2/bin/pip --version
 /home/toolkit/.conda/envs/pipeline-rl/bin/python3 -m venv $B/venv_audit && $B/venv_audit/bin/pip install -q -U pip pip-audit
 $B/venv_audit/bin/pip-audit -r $O/freeze.txt --format json -o $O/audit.json; echo "audit exit \$?"
