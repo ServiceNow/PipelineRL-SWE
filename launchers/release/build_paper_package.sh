@@ -6,7 +6,7 @@ set -euo pipefail
 A=/mnt/llmd/results/exps/aristides; P=$A/scout_paper_package_20261210; M=$A/migration_20261210; L=$P/build.log
 E=/home/toolkit/.conda/envs/pipeline-rl; HF=/home/toolkit/.cache/huggingface
 if [[ ${SUBMIT:-0} == 1 ]]; then
-  make -C /home/toolkit/PipelineRL-SWE job JOB_NAME=rel_package ENV=pipeline-rl CONDA_EXE=/opt/conda/bin/conda SNAPSHOT=0 GPU=0 CPU=8 CPU_MEM=32 \
+  make -C /home/toolkit/PipelineRL-SWE job JOB_NAME=rel_package ENV=pipeline-rl CONDA_EXE=/opt/conda/bin/conda SNAPSHOT=0 GPU=0 GPU_MEM=0 CPU=8 CPU_MEM=32 \
     COMMAND="bash /home/toolkit/PipelineRL-SWE/launchers/release/build_paper_package.sh > $P.build_stdout.log 2>&1; echo EXIT \$? >> $P.build_stdout.log" 2>&1 \
     | grep -oE "QUEUING|RUNNING|[Ee]rror.*" | head -1
   exit 0
