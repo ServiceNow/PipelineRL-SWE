@@ -5,7 +5,7 @@
 # GPU for features / embeddings / finetune and for run lines marked "# GPU"; 80 GB for the 14B scout (loaded from base_models).
 set -euo pipefail
 ST=$1; REPO=${REPO:-/home/toolkit/scout-before-you-route}; O=/mnt/llmd/results/exps/aristides/release_check_20261123/jobs${JOBDIR:-}/$ST; mkdir -p $O
-PY=/home/toolkit/.conda/envs/pipeline-rl/bin/python3
+PY=${PY:-/home/toolkit/.conda/envs/pipeline-rl/bin/python3}    # PY=<venv python>: the new-pin environment
 ENV="cd $REPO && export PY=$PY HF_HOME=/home/toolkit/.cache/huggingface HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 TRANSFORMERS_OFFLINE=1 &&"
 sub() { make -C /home/toolkit/PipelineRL-SWE job JOB_NAME="$1" ENV=pipeline-rl CONDA_EXE=/opt/conda/bin/conda SNAPSHOT=0 GPU=$3 GPU_MEM=$4 CPU=16 CPU_MEM=128 COMMAND="$2" 2>&1 | grep -oE "QUEUING|RUNNING|[Ee]rror.*" | head -1 || true; }
 i=0
