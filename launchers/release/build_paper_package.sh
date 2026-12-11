@@ -16,12 +16,13 @@ mkdir -p $P; exec > >(tee -a $L) 2>&1; set -x; date -u
 # 1. data: the paper's folders of reason/ (paper_dirs_union.txt), the pinned and anchor roots, the release export, the checks
 mkdir -p $P/data/reason
 rsync -a -r --files-from=$M/paper_dirs_union.txt $A/reason/ $P/data/reason/
-mkdir -p $P/data/reason_pinned
-for d in $A/reason_pinned/*; do n=$(basename $d)
-  if [[ -L $d ]]; then grep -qx "$n" $M/paper_dirs_union.txt && ln -sfn ../reason/$n $P/data/reason_pinned/$n || true
-  else rsync -a $d $P/data/reason_pinned/; fi
+for r in reason_pinned reason_anchor; do mkdir -p $P/data/$r          # mirrors of reason/: real folders, links for the paper's folders only
+  for d in $A/$r/*; do n=$(basename $d)
+    if [[ -L $d ]]; then grep -qx "$n" $M/paper_dirs_union.txt && ln -sfn ../reason/$n $P/data/$r/$n || true
+    else rsync -a $d $P/data/$r/; fi
+  done
 done
-rsync -a $A/reason_anchor $A/release_data_20261123 $P/data/
+rsync -a $A/release_data_20261123 $P/data/
 rsync -a --exclude venv_v2 --exclude venv_audit $A/release_check_20261123 $P/data/
 
 # 2. code: full git history as bundles, plus the working trees (untracked results included)
