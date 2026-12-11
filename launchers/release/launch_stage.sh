@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 2026-11-23 (free): run one stage of the release repo's reproduce.sh on eai, one job per command (the baseline for the refactor).
 # REPO=<snapshot> JOBDIR=<suffix>: run another checkout, logs in jobs<suffix>/.
-# Usage: SUBMIT=1 [TAG=suffix] [ONLY="i j ..."] [GREP=pattern] [SKIP=pattern] bash launch_stage.sh <stage>
+# Usage: SUBMIT=1 [GAP=seconds] [TAG=suffix] [ONLY="i j ..."] [GREP=pattern] [SKIP=pattern] bash launch_stage.sh <stage>
 # GPU for features / embeddings / finetune and for run lines marked "# GPU"; 80 GB for the 14B scout (loaded from base_models).
 set -euo pipefail
 ST=$1; REPO=${REPO:-/home/toolkit/scout-before-you-route}; O=/mnt/llmd/results/exps/aristides/release_check_20261123/jobs${JOBDIR:-}/$ST; mkdir -p $O
@@ -19,4 +19,5 @@ while IFS= read -r c; do
   n="rel_${ST:0:4}${TAG:-}_$i"; echo "$i $c" > $O/$i.cmd
   [[ ${SUBMIT:-0} == 1 ]] || { echo "[dry] $n g=$g m=$m: ${c:0:150}"; continue; }
   echo -n "$n "; sub $n "$ENV ( ${c%%# GPU*} ) > $O/$i.log 2>&1; echo EXIT \$? >> $O/$i.log" $g $m
+  sleep ${GAP:-30}                                                 # eai: 30 s between submissions
 done < <(PY=python bash $REPO/reproduce.sh $ST --list | grep -v "^wait$")
